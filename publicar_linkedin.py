@@ -24,6 +24,7 @@ import io
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -109,15 +110,68 @@ def subir_imagen(ruta, token):
     return urn
 
 
+def _etag(cab):
+    for k in ('etag', 'ETag', 'Etag', 'E-Tag'):
+        if cab.get(k):
+            return cab[k].strip('"')
+    return None
+
+
+def subir_video(ruta, token):
+    """Sube un video en 3 pasos (API versionada) y devuelve el urn:li:video.
+       LinkedIn parte el archivo en tramos (uploadInstructions); se suben todos
+       y los ETag van al finalizeUpload en orden. Luego se espera el proceso."""
+    full = os.path.join(AQUI, ruta)
+    tam = os.path.getsize(full)
+    cuerpo = json.dumps({'initializeUploadRequest': {
+        'owner': AUTOR, 'fileSizeBytes': tam,
+        'uploadCaptions': False, 'uploadThumbnail': False}}).encode('utf-8')
+    d, _ = pedir('POST', API + '/rest/videos?action=initializeUpload', token,
+                 cuerpo=cuerpo, cabe={'Content-Type': 'application/json'})
+    val = d['value']
+    urn = val['video']
+    token_subida = val.get('uploadToken', '')
+    with open(full, 'rb') as f:
+        datos = f.read()
+    etags = []
+    for ins in val['uploadInstructions']:
+        a, b = ins['firstByte'], ins['lastByte']
+        _, cab = pedir('PUT', ins['uploadUrl'], token, cuerpo=datos[a:b + 1],
+                       cabe={'Content-Type': 'application/octet-stream'}, espera_json=False)
+        et = _etag(cab)
+        if et:
+            etags.append(et)
+    fin = json.dumps({'finalizeUploadRequest': {
+        'video': urn, 'uploadToken': token_subida, 'uploadedPartIds': etags}}).encode('utf-8')
+    pedir('POST', API + '/rest/videos?action=finalizeUpload', token,
+          cuerpo=fin, cabe={'Content-Type': 'application/json'}, espera_json=False)
+    # esperar a que LinkedIn termine de procesar (hasta ~90 s); si no, se publica igual
+    for _ in range(18):
+        try:
+            est, _ = pedir('GET', API + '/rest/videos/' + urllib.parse.quote(urn, safe=''), token)
+            if (est.get('status') or '').upper() in ('AVAILABLE', 'PROCESSING_DONE'):
+                break
+        except RuntimeError:
+            break
+        time.sleep(5)
+    return urn
+
+
 def publicar(e, token):
-    urn = subir_imagen(e['archivo'], token)
+    arch = e['archivo']
+    if arch.lower().endswith(('.mp4', '.mov', '.m4v')):
+        urn = subir_video(arch, token)
+        media = {'id': urn, 'title': (e.get('titulo') or e.get('tema') or e.get('marca_nombre') or '')[:400]}
+    else:
+        urn = subir_imagen(arch, token)
+        media = {'id': urn, 'altText': e.get('alt', '')[:300]}
     post = {
         'author': AUTOR,
         'commentary': e.get('texto') or '',
         'visibility': 'PUBLIC',
         'distribution': {'feedDistribution': 'MAIN_FEED',
                          'targetEntities': [], 'thirdPartyDistributionChannels': []},
-        'content': {'media': {'id': urn, 'altText': e.get('alt', '')[:300]}},
+        'content': {'media': media},
         'lifecycleState': 'PUBLISHED',
         'isReshareDisabledByAuthor': False,
     }
