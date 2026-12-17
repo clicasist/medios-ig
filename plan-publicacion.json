@@ -3262,6 +3262,42 @@
    "media_type": "REELS",
    "texto": "De la reserva al detalle de ganancias y comisiones: todo tu negocio en una sola app.\n\nAgenda, link de reservas, clientes, ventas, caja, gastos, ganancias, comisiones, inventario, proveedores, mensajería e informes.\n\nElige la tuya: ClicAs, Clic Hotel o ClicVet. 30 días gratis, sin tarjeta.\nclicas.app\n\n#grupoclic #clicas #clichotel #clicvet #agendaonline #software #emprendedores",
    "portada_ms": 8500
+  },
+  {
+   "marca": "clicas",
+   "marca_nombre": "ClicAs",
+   "tema": "Anuncio llamativo (con voz)",
+   "fecha": "2027-01-12",
+   "tipo": "historia",
+   "hora": "13:00",
+   "archivo": "estilos/llamativo-clicas-historia.mp4",
+   "url": "https://clicasist.github.io/medios-ig/estilos/llamativo-clicas-historia.mp4",
+   "media_type": "STORIES",
+   "texto": null
+  },
+  {
+   "marca": "clichotel",
+   "marca_nombre": "Clic Hotel",
+   "tema": "Anuncio llamativo (con voz)",
+   "fecha": "2027-01-14",
+   "tipo": "historia",
+   "hora": "13:00",
+   "archivo": "estilos/llamativo-clichotel-historia.mp4",
+   "url": "https://clicasist.github.io/medios-ig/estilos/llamativo-clichotel-historia.mp4",
+   "media_type": "STORIES",
+   "texto": null
+  },
+  {
+   "marca": "clicvet",
+   "marca_nombre": "ClicVet",
+   "tema": "Anuncio llamativo (con voz)",
+   "fecha": "2027-01-16",
+   "tipo": "historia",
+   "hora": "13:00",
+   "archivo": "estilos/llamativo-clicvet-historia.mp4",
+   "url": "https://clicasist.github.io/medios-ig/estilos/llamativo-clicvet-historia.mp4",
+   "media_type": "STORIES",
+   "texto": null
   }
  ]
 }
